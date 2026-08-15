@@ -1,5 +1,6 @@
 package com.atlas.bank.atlas_bank.transaction.service.fee;
 
+import com.atlas.bank.atlas_bank.account.model.AccountType;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -10,8 +11,9 @@ import static org.springframework.core.Ordered.LOWEST_PRECEDENCE;
 @Component
 @Order(LOWEST_PRECEDENCE)
 public class DefaultFeeCalculator implements FeeCalculator {
+
     @Override
-    public boolean supports(String accountType) {
+    public boolean supports(AccountType accountType) {
         return true;
     }
 

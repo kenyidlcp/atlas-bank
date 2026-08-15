@@ -27,7 +27,7 @@ public class AuditableAccountService implements IAccountService {
         Account created = delegate.create(account);
         log.info("Cuenta creada exitosamente - ID: {}", created.getId());
 
-        return null;
+        return account;
     }
 
     @Override

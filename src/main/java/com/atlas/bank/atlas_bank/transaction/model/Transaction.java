@@ -1,5 +1,6 @@
 package com.atlas.bank.atlas_bank.transaction.model;
 
+import com.atlas.bank.atlas_bank.transaction.model.state.*;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,14 +12,16 @@ import java.time.LocalDateTime;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Transaction {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String type; // DEPOSIT, WITHDRAWAL, TRANSFER
+    private TransactionType type; // DEPOSIT, WITHDRAWAL, TRANSFER
 
     @Column(name = "source_account_id")
     private Long sourceAccountId;
@@ -32,15 +35,37 @@ public class Transaction {
     @Column(nullable = false)
     private BigDecimal fee;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String status; // PENDING, EXECUTED, REJECTED
+    private TransactionStatus status; // PENDING, EXECUTED, REJECTED
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Transient
+    private TransactionState state;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
-        if (this.status == null) this.status = "EXECUTED";
+        if (this.status == null) this.status = TransactionStatus.EXECUTED;
+    }
+
+    public TransactionState getState() {
+        if(state == null) {
+            state = switch (status) {
+                case PENDING -> new PendingState();
+                case VALIDATED -> new ValidatedState();
+                case EXECUTED -> new ExecutedState();
+                case REJECTED -> new RejectedState();
+                case REVERSED -> new ReversedState();
+            };
+        }
+        return state;
+    }
+
+    public void advanceTo(TransactionState newState) {
+        this.state = newState;
+        this.status = newState.status();
     }
 }

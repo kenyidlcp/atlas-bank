@@ -28,14 +28,16 @@ public class Account {
     @Column(nullable = false)
     private String email;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String type; //SAVING, CHECKING
+    private AccountType type; //SAVING, CHECKING
 
     @Column(nullable = false)
     private BigDecimal balance;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private String status; //ACTIVE, CLOSED, FROZEN
+    private AccountStatus status; //ACTIVE, CLOSED, FROZEN
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -44,7 +46,7 @@ public class Account {
     public void prePersist() {
         this.createdAt = LocalDateTime.now();
         if (status == null) {
-            status = "ACTIVE";
+            status = AccountStatus.ACTIVE;
         }
         if (balance == null) {
             balance = BigDecimal.ZERO;
